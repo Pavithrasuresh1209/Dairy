@@ -79,14 +79,22 @@ ALTER TABLE submission_photos    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE submission_gifts     ENABLE ROW LEVEL SECURITY;
 
 -- Helper: authenticated admin check
-CREATE OR REPLACE FUNCTION is_admin()
+CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS BOOLEAN
-LANGUAGE sql STABLE SECURITY DEFINER
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
 AS $$
   SELECT EXISTS (
-    SELECT 1 FROM admin_profiles WHERE id = auth.uid()
+    SELECT 1
+    FROM public.admin_profiles
+    WHERE id = auth.uid()
   );
 $$;
+
+REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
 
 -- admin_profiles: only the owner can see/edit their own row
 CREATE POLICY "admin_view_own_profile"
@@ -150,5 +158,3 @@ CREATE POLICY "admin_delete_storage"
   ON storage.objects FOR DELETE TO authenticated
   USING (bucket_id = 'memory-photos' AND is_admin());
 
--- ── Grant execute on is_admin helper ─────────────────────────
-GRANT EXECUTE ON FUNCTION is_admin() TO authenticated;
