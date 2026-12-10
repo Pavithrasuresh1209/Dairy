@@ -3,9 +3,6 @@
 -- Run this in your Supabase SQL Editor (or via supabase db push)
 -- ============================================================
 
--- ── Extensions ───────────────────────────────────────────────
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
 -- ── Tables ───────────────────────────────────────────────────
 
 -- 1. Admin profiles (linked to Supabase Auth users)
@@ -17,7 +14,7 @@ CREATE TABLE IF NOT EXISTS admin_profiles (
 
 -- 2. Submissions — one row per friend who submits
 CREATE TABLE IF NOT EXISTS submissions (
-  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   full_name   TEXT NOT NULL
               CONSTRAINT full_name_not_empty CHECK (char_length(TRIM(full_name)) >= 1)
               CONSTRAINT full_name_max       CHECK (char_length(full_name) <= 100),
@@ -33,7 +30,7 @@ CREATE TABLE IF NOT EXISTS submissions (
 
 -- 3. Memory answers — one row per question answer
 CREATE TABLE IF NOT EXISTS submission_memories (
-  id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   submission_id   UUID NOT NULL REFERENCES submissions(id) ON DELETE CASCADE,
   question_key    TEXT NOT NULL CONSTRAINT qkey_max CHECK (char_length(question_key) <= 50),
   answer          TEXT NOT NULL CONSTRAINT answer_max CHECK (char_length(answer) <= 2000),
@@ -42,7 +39,7 @@ CREATE TABLE IF NOT EXISTS submission_memories (
 
 -- 4. Photo metadata — photos live in Storage, metadata here
 CREATE TABLE IF NOT EXISTS submission_photos (
-  id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   submission_id   UUID NOT NULL REFERENCES submissions(id) ON DELETE CASCADE,
   storage_path    TEXT NOT NULL,
   caption         TEXT NOT NULL DEFAULT ''
@@ -55,7 +52,7 @@ CREATE TABLE IF NOT EXISTS submission_photos (
 
 -- 5. Gift data — serialized gift designer state
 CREATE TABLE IF NOT EXISTS submission_gifts (
-  id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   submission_id   UUID NOT NULL REFERENCES submissions(id) ON DELETE CASCADE,
   gift_type       TEXT NOT NULL
                   CONSTRAINT gift_type_valid CHECK (gift_type IN ('card','box','coupons','scrapbook')),
