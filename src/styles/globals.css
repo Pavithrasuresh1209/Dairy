@@ -2,7 +2,7 @@
 
 /* ── Design Tokens ──────────────────────────────────────────────── */
 @theme {
-  /* Colors */
+  /* Core pink palette */
   --color-petal-50:  #fff0f5;
   --color-petal-100: #ffdde8;
   --color-petal-200: #ffb8cf;
@@ -11,24 +11,34 @@
   --color-petal-500: #f04e7a;
   --color-petal-600: #d93b65;
 
+  /* Blush */
   --color-blush-50:  #fff5f7;
   --color-blush-100: #ffe8ed;
   --color-blush-200: #ffd1db;
   --color-blush-300: #ffb0c3;
   --color-blush-400: #ff87a4;
 
+  /* Lavender */
   --color-lavender-50:  #f7f0ff;
   --color-lavender-100: #ece0ff;
   --color-lavender-200: #d8bfff;
   --color-lavender-300: #be9eff;
   --color-lavender-400: #a07aff;
 
+  /* Warm cream / paper */
   --color-cream-50:  #fffdf8;
   --color-cream-100: #fff9ed;
   --color-cream-200: #fef2d4;
   --color-cream-300: #fde8b4;
 
+  /* Gold accent */
+  --color-gold-100: #fef3c7;
+  --color-gold-300: #fcd34d;
+  --color-gold-500: #d97706;
+
+  /* Neutrals */
   --color-paper:    #fffdf9;
+  --color-paper-warm: #fef9f2;
   --color-ink:      #3d2a35;
   --color-ink-soft: #7a5c6a;
   --color-ink-mute: #b8909e;
@@ -39,19 +49,22 @@
   --font-sans:     'DM Sans', system-ui, sans-serif;
 
   /* Radii */
-  --radius-polaroid: 4px;
-  --radius-card:     16px;
+  --radius-polaroid: 3px;
+  --radius-card:     18px;
   --radius-pill:     9999px;
 
   /* Shadows */
-  --shadow-polaroid: 0 4px 16px rgba(61,42,53,0.12), 0 1px 4px rgba(61,42,53,0.08);
-  --shadow-card:     0 2px 12px rgba(61,42,53,0.08);
-  --shadow-soft:     0 1px 6px rgba(61,42,53,0.06);
+  --shadow-polaroid: 0 6px 24px rgba(61,42,53,0.14), 0 2px 6px rgba(61,42,53,0.1);
+  --shadow-card:     0 2px 16px rgba(61,42,53,0.08);
+  --shadow-soft:     0 1px 8px rgba(61,42,53,0.06);
+  --shadow-lifted:   0 10px 40px rgba(61,42,53,0.14), 0 4px 12px rgba(61,42,53,0.08);
 }
 
 /* ── Base Styles ────────────────────────────────────────────────── */
 *, *::before, *::after {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html {
@@ -72,75 +85,179 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.25;
 }
 
+/* ── Paper texture overlay (SVG noise) ──────────────────────────── */
+/* Inline SVG grain — applied as background-image on textured sections */
+.paper-texture {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
 /* ── Utility Classes ────────────────────────────────────────────── */
 .font-heading { font-family: var(--font-heading); }
 .font-body    { font-family: var(--font-body); }
 .font-sans    { font-family: var(--font-sans); }
 
-/* Polaroid card */
+/* ── Polaroid card ─────────────────────────────────────────────── */
 .polaroid {
   background: white;
-  padding: 12px 12px 32px 12px;
+  padding: 10px 10px 36px 10px;
   border-radius: var(--radius-polaroid);
   box-shadow: var(--shadow-polaroid);
   transform: rotate(var(--tilt, -1.5deg));
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s ease;
+  position: relative;
 }
 .polaroid:hover {
-  transform: rotate(0deg) scale(1.02);
-  box-shadow: 0 8px 28px rgba(61,42,53,0.18);
+  transform: rotate(0deg) scale(1.04) translateY(-3px);
+  box-shadow: var(--shadow-lifted);
+  z-index: 2;
+}
+.polaroid-caption {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 0.72rem;
+  color: var(--color-ink-soft);
+  text-align: center;
+  margin-top: 6px;
+  line-height: 1.3;
 }
 
-/* Washi tape strip */
+/* ── Washi tape strips ─────────────────────────────────────────── */
 .washi {
   position: absolute;
   height: 22px;
   width: 72px;
   background: linear-gradient(135deg, #ffb8cf88, #d8bfff88);
   border-radius: 2px;
-  opacity: 0.85;
+  opacity: 0.9;
   transform: rotate(var(--tape-angle, -3deg));
 }
-
-/* Paper texture overlay */
-.paper-texture {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+.washi-pink {
+  background: repeating-linear-gradient(
+    45deg,
+    #ffb8cf55 0px, #ffb8cf55 4px,
+    #fce4ec55 4px, #fce4ec55 8px
+  );
+  border-radius: 2px;
+  opacity: 0.9;
+}
+.washi-gold {
+  background: repeating-linear-gradient(
+    135deg,
+    #fde68a66 0px, #fde68a66 4px,
+    #fef3c766 4px, #fef3c766 8px
+  );
+  border-radius: 2px;
+  opacity: 0.9;
+}
+.washi-lavender {
+  background: repeating-linear-gradient(
+    45deg,
+    #d8bfff55 0px, #d8bfff55 4px,
+    #f3e5ff55 4px, #f3e5ff55 8px
+  );
+  border-radius: 2px;
+  opacity: 0.9;
 }
 
-/* Page wrapper */
+/* ── Diary/scrapbook section ───────────────────────────────────── */
+.diary-card {
+  background: white;
+  border-radius: 18px;
+  position: relative;
+  box-shadow: 0 4px 24px rgba(61,42,53,0.09);
+  border: 1px solid var(--color-cream-200);
+  overflow: hidden;
+}
+.diary-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 48px; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, #ffb8cf55 10%, #ffb8cf55 90%, transparent);
+  pointer-events: none;
+}
+.diary-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 52px; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, #ffb8cf22 10%, #ffb8cf22 90%, transparent);
+  pointer-events: none;
+}
+
+/* ── Ruled lines for diary look ────────────────────────────────── */
+.ruled-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 31px,
+    #ffd1db22 31px,
+    #ffd1db22 32px
+  );
+}
+
+/* ── Torn paper divider ────────────────────────────────────────── */
+.torn-top {
+  position: relative;
+}
+.torn-top::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: 0; right: 0;
+  height: 20px;
+  background: inherit;
+  clip-path: polygon(
+    0% 100%, 2% 60%, 5% 80%, 8% 50%, 12% 70%, 16% 45%, 20% 65%,
+    24% 40%, 28% 60%, 32% 35%, 36% 55%, 40% 30%, 44% 55%, 48% 35%,
+    52% 60%, 56% 38%, 60% 58%, 64% 42%, 68% 60%, 72% 38%, 76% 55%,
+    80% 40%, 84% 60%, 88% 45%, 92% 65%, 96% 50%, 100% 70%, 100% 100%
+  );
+}
+
+/* ── Page wrapper ──────────────────────────────────────────────── */
 .page-wrapper {
   min-height: 100vh;
-  background-color: var(--color-blush-50);
+  background-color: var(--color-paper);
 }
 
-/* Gradient backgrounds */
+/* ── Gradient backgrounds ──────────────────────────────────────── */
 .bg-pink-dream {
   background: linear-gradient(135deg, #fff0f5 0%, #ffdde8 40%, #ece0ff 100%);
 }
-
 .bg-soft-pink {
   background: linear-gradient(180deg, #fff5f7 0%, #ffe8ed 100%);
 }
+.bg-cream-warm {
+  background: linear-gradient(180deg, #fffdf8 0%, #fef9f0 100%);
+}
 
-/* Button styles */
+/* ── Buttons ───────────────────────────────────────────────────── */
 .btn-primary {
   background: linear-gradient(135deg, #ff8fb2, #d93b65);
   color: white;
   font-family: var(--font-sans);
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   padding: 0.75rem 1.75rem;
   border-radius: var(--radius-pill);
   border: none;
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(217,59,101,0.3);
+  box-shadow: 0 3px 14px rgba(217,59,101,0.32), inset 0 1px 0 rgba(255,255,255,0.15);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(217,59,101,0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(217,59,101,0.42), inset 0 1px 0 rgba(255,255,255,0.15);
 }
 .btn-primary:active {
   transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(217,59,101,0.3);
+}
+.btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .btn-secondary {
@@ -152,14 +269,15 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: var(--radius-pill);
   border: 2px solid var(--color-petal-200);
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
 }
 .btn-secondary:hover {
   border-color: var(--color-petal-400);
   background: var(--color-blush-50);
+  transform: translateY(-1px);
 }
 
-/* Card */
+/* ── Form cards ────────────────────────────────────────────────── */
 .card-soft {
   background: white;
   border-radius: var(--radius-card);
@@ -167,7 +285,29 @@ h1, h2, h3, h4, h5, h6 {
   border: 1px solid var(--color-blush-100);
 }
 
-/* Input */
+/* Memory textarea card — journal page feel */
+.memory-card {
+  background: linear-gradient(to bottom right, #fffdf8, white);
+  border-radius: 16px;
+  border: 1px solid var(--color-blush-100);
+  box-shadow: 0 2px 12px rgba(61,42,53,0.06);
+  padding: 1.5rem;
+  position: relative;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.memory-card:focus-within {
+  border-color: var(--color-petal-200);
+  box-shadow: 0 4px 20px rgba(240,78,122,0.1);
+}
+.memory-card-accent {
+  position: absolute;
+  left: 0; top: 16px; bottom: 16px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(to bottom, var(--color-petal-200), var(--color-lavender-200));
+}
+
+/* ── Input fields ──────────────────────────────────────────────── */
 .input-soft {
   font-family: var(--font-body);
   background: var(--color-cream-50);
@@ -176,48 +316,123 @@ h1, h2, h3, h4, h5, h6 {
   padding: 0.65rem 1rem;
   color: var(--color-ink);
   width: 100%;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
   outline: none;
 }
 .input-soft:focus {
   border-color: var(--color-petal-300);
-  box-shadow: 0 0 0 3px rgba(255,143,178,0.15);
+  box-shadow: 0 0 0 3px rgba(255,143,178,0.18);
+  background: white;
 }
 .input-soft::placeholder {
   color: var(--color-ink-mute);
+  font-style: italic;
 }
 
-/* Decorative sticker badge */
+/* ── Decorative sticker badge ──────────────────────────────────── */
 .sticker {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background: var(--color-petal-50);
+  gap: 5px;
+  background: linear-gradient(135deg, var(--color-petal-50), var(--color-blush-50));
   color: var(--color-petal-600);
   font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 500;
-  padding: 4px 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 5px 12px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--color-petal-200);
+  box-shadow: 0 1px 4px rgba(240,78,122,0.12);
 }
 
-/* Hide decorative elements on small screens */
-.hidden-mobile {
-  display: flex;
+/* ── Pull quote ────────────────────────────────────────────────── */
+.pull-quote {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: clamp(1rem, 2.5vw, 1.3rem);
+  color: var(--color-petal-500);
+  position: relative;
+  padding-left: 1.5rem;
 }
+.pull-quote::before {
+  content: '\201C';
+  position: absolute;
+  left: 0;
+  top: -4px;
+  font-size: 2.5em;
+  color: var(--color-petal-200);
+  line-height: 1;
+  font-family: Georgia, serif;
+}
+
+/* ── Section heading with floral accent ────────────────────────── */
+.section-title {
+  font-family: var(--font-heading);
+  font-style: italic;
+  color: var(--color-ink);
+  position: relative;
+  display: inline-block;
+}
+.section-title::after {
+  content: '';
+  display: block;
+  height: 2px;
+  margin-top: 6px;
+  background: linear-gradient(90deg, var(--color-petal-300), var(--color-lavender-300), transparent);
+  border-radius: 1px;
+}
+
+/* ── Progress / ribbon ─────────────────────────────────────────── */
+.progress-thread {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-petal-200) 0, var(--color-petal-200) 6px,
+    transparent 6px, transparent 10px
+  );
+}
+
+/* ── Review polaroid thumbnail ─────────────────────────────────── */
+.review-polaroid {
+  background: white;
+  padding: 5px 5px 22px;
+  border-radius: 2px;
+  box-shadow: 0 4px 12px rgba(61,42,53,0.13);
+}
+
+/* ── Responsive ────────────────────────────────────────────────── */
+/* Hide on small screens (decorative elements) */
+.hidden-mobile { display: flex; }
 @media (max-width: 900px) {
   .hidden-mobile { display: none !important; }
 }
 
-/* Show only on small screens (hamburger menu, mobile-only elements) */
+/* Show only on small screens */
 .show-mobile { display: none !important; }
 @media (max-width: 900px) {
   .show-mobile { display: block !important; }
 }
 
-/* Scroll bar */
+/* Stack two-column grids on mobile */
+@media (max-width: 600px) {
+  .grid-2col { grid-template-columns: 1fr !important; }
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--color-cream-100); }
 ::-webkit-scrollbar-thumb { background: var(--color-petal-200); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--color-petal-300); }
+
+/* ── Selection ─────────────────────────────────────────────────── */
+::selection {
+  background: var(--color-petal-100);
+  color: var(--color-ink);
+}
+
+/* ── Keyframes ─────────────────────────────────────────────────── */
+@keyframes spin    { to { transform: rotate(360deg); } }
+@keyframes float   { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes wiggle  { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes fadeIn  { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes heartbeat { 0%,100% { transform:scale(1); } 15% { transform:scale(1.25); } 30% { transform:scale(1); } 45% { transform:scale(1.15); } }

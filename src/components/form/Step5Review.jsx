@@ -1,5 +1,19 @@
 import { motion } from 'framer-motion'
-import { ChevronLeft, Edit3, Send, Loader } from 'lucide-react'
+import { ChevronLeft, Edit3, Send, Loader, Gift } from 'lucide-react'
+
+// Deterministic tilt from photo id — avoids re-render flicker from Math.random()
+function photoTilt(id) {
+  let h = 0
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0
+  return ((h % 400) / 100) - 2 // −2 … +2 deg
+}
+
+const GIFT_LABELS = {
+  card:      { emoji: '💌', label: 'Digital Greeting Card' },
+  box:       { emoji: '🎁', label: 'Surprise Gift Box' },
+  coupons:   { emoji: '🎀', label: 'Friendship Coupons' },
+  scrapbook: { emoji: '📖', label: 'Mini Scrapbook' },
+}
 
 const QUESTION_LABELS = {
   favouriteMemory: { emoji: '💛', label: 'Favourite memory' },
@@ -71,6 +85,11 @@ function AboutRow({ label, value }) {
 export default function Step5Review({ about, memories, photos, onBack, onSubmit, isSubmitting, submitError }) {
   const answeredMemories = Object.entries(memories).filter(([, v]) => v && v.trim())
   const hasPhotos = photos.length > 0
+
+  // Read finalized gift from sessionStorage (set by /gift page on finalize)
+  const attachedGift = (() => {
+    try { return JSON.parse(sessionStorage.getItem('pavi_gift_final') || 'null') } catch { return null }
+  })()
 
   return (
     <motion.div
@@ -169,7 +188,7 @@ export default function Step5Review({ about, memories, photos, onBack, onSubmit,
                   padding: '6px 6px 24px',
                   borderRadius: 3,
                   boxShadow: '0 3px 10px rgba(61,42,53,0.12)',
-                  transform: `rotate(${(Math.random() - 0.5) * 4}deg)`,
+                  transform: `rotate(${photoTilt(p.id)}deg)`,
                 }}
               >
                 <img
@@ -196,6 +215,35 @@ export default function Step5Review({ about, memories, photos, onBack, onSubmit,
             ))}
           </div>
         </ReviewSection>
+      )}
+
+      {/* Gift */}
+      {attachedGift?.type ? (
+        <ReviewSection title="Your digital gift" emoji="🎁">
+          {(() => {
+            const g = GIFT_LABELS[attachedGift.type] || { emoji: '🎁', label: attachedGift.type }
+            return (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                <span style={{ fontSize: '2.5rem', lineHeight: 1 }}>{g.emoji}</span>
+                <div>
+                  <p style={{ fontFamily: 'var(--font-heading)', fontStyle: 'italic', fontSize: '1rem', color: 'var(--color-ink)', margin: '0 0 2px' }}>
+                    {g.label}
+                  </p>
+                  <p style={{ fontFamily: 'var(--font-sans)', fontSize: '0.78rem', color: 'var(--color-ink-mute)', margin: 0, display: 'flex', alignItems: 'center', gap: 5 }}>
+                    <Gift size={12} /> Attached · will be delivered with your memory
+                  </p>
+                </div>
+              </div>
+            )
+          })()}
+        </ReviewSection>
+      ) : (
+        <div style={{ marginBottom: '1.25rem', background: 'var(--color-cream-50)', borderRadius: 12, padding: '0.85rem 1.1rem', border: '1px dashed var(--color-cream-200)', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span style={{ fontSize: '1.4rem' }}>🎁</span>
+          <p style={{ fontFamily: 'var(--font-sans)', fontSize: '0.82rem', color: 'var(--color-ink-mute)', margin: 0 }}>
+            No gift attached — you can still go back to Step 4 to add one, or submit as is.
+          </p>
+        </div>
       )}
 
       {/* Submit error */}
